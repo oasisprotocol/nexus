@@ -324,9 +324,9 @@ func prettyPrintArgs(argVals []interface{}) string {
 	sb.WriteString("(")
 	for i, v := range argVals {
 		if i == len(argVals)-1 {
-			sb.WriteString(fmt.Sprintf("%v", v))
+			fmt.Fprintf(&sb, "%v", v)
 		} else {
-			sb.WriteString(fmt.Sprintf("%v,", v))
+			fmt.Fprintf(&sb, "%v,", v)
 		}
 	}
 	sb.WriteString(")")

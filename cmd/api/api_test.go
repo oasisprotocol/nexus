@@ -13,6 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const expectedContentType = "text/plain; charset=utf-8"
+
 func TestSpecFileServer(t *testing.T) {
 	// Create a temporary directory for test files.
 	tmpDir, err := os.MkdirTemp("", "nexus-fileserver-test-*")
@@ -61,56 +63,56 @@ func TestSpecFileServer(t *testing.T) {
 			name:         "text file",
 			path:         "/test.txt",
 			expectedCode: http.StatusOK,
-			expectedType: "text/plain; charset=utf-8",
+			expectedType: expectedContentType,
 			expectedBody: txtContent,
 		},
 		{
 			name:         "non-existent file",
 			path:         "/nonexistent.txt",
 			expectedCode: http.StatusNotFound,
-			expectedType: "text/plain; charset=utf-8",
+			expectedType: expectedContentType,
 			expectedBody: []byte("404 page not found\n"),
 		},
 		{
 			name:         "very long path",
 			path:         "/" + strings.Repeat("a", 65536) + ".yaml",
 			expectedCode: http.StatusBadRequest,
-			expectedType: "text/plain; charset=utf-8",
+			expectedType: expectedContentType,
 			expectedBody: []byte("Invalid path\n"),
 		},
 		{
 			name:         "directory access attempt",
 			path:         "/.",
 			expectedCode: http.StatusForbidden,
-			expectedType: "text/plain; charset=utf-8",
+			expectedType: expectedContentType,
 			expectedBody: []byte("403 Forbidden\n"),
 		},
 		{
 			name:         "invalid utf8 path",
 			path:         string([]byte{0xff, 0xfe, 0xfd}),
 			expectedCode: http.StatusBadRequest,
-			expectedType: "text/plain; charset=utf-8",
+			expectedType: expectedContentType,
 			expectedBody: []byte("Invalid path\n"),
 		},
 		{
 			name:         "null byte in path",
 			path:         "\x00test",
 			expectedCode: http.StatusBadRequest,
-			expectedType: "text/plain; charset=utf-8",
+			expectedType: expectedContentType,
 			expectedBody: []byte("Invalid path\n"),
 		},
 		{
 			name:         "directory access",
 			path:         "/subdir",
 			expectedCode: http.StatusForbidden,
-			expectedType: "text/plain; charset=utf-8",
+			expectedType: expectedContentType,
 			expectedBody: []byte("403 Forbidden\n"),
 		},
 		{
 			name:         "symlink access",
 			path:         "/symlink.yaml",
 			expectedCode: http.StatusForbidden,
-			expectedType: "text/plain; charset=utf-8",
+			expectedType: expectedContentType,
 			expectedBody: []byte("403 Forbidden\n"),
 		},
 	}

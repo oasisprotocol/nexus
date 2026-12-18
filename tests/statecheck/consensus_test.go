@@ -8,6 +8,7 @@ import (
 	"sort"
 	"testing"
 
+	beaconAPI "github.com/oasisprotocol/oasis-core/go/beacon/api"
 	"github.com/oasisprotocol/oasis-core/go/common/entity"
 	"github.com/oasisprotocol/oasis-core/go/common/node"
 	consensusAPI "github.com/oasisprotocol/oasis-core/go/consensus/api"
@@ -308,7 +309,7 @@ func validateNodes(t *testing.T, genesis *registryAPI.Genesis, source consensusA
 		err := sn.Open(registryAPI.RegisterNodeSignatureContext, &n)
 		assert.NoError(t, err)
 
-		if n.IsExpired(uint64(epoch)) {
+		if n.IsExpired(epoch) {
 			// Nexus prunes expired nodes immediately. oasis-client doesn't,
 			// so we prune its output here to prevent false mismatches.
 			continue
@@ -317,7 +318,7 @@ func validateNodes(t *testing.T, genesis *registryAPI.Genesis, source consensusA
 		tn := TestNode{
 			ID:              n.ID.String(),
 			EntityID:        n.EntityID.String(),
-			Expiration:      n.Expiration,
+			Expiration:      uint64(n.Expiration),
 			TLSPubkey:       n.TLS.PubKey.String(),
 			P2pPubkey:       n.P2P.ID.String(),
 			VrfPubkey:       n.VRF.ID.String(),
@@ -356,7 +357,7 @@ func validateNodes(t *testing.T, genesis *registryAPI.Genesis, source consensusA
 		)
 		assert.NoError(t, err)
 
-		if (&node.Node{Expiration: n.Expiration}).IsExpired(uint64(epoch)) {
+		if (&node.Node{Expiration: beaconAPI.EpochTime(n.Expiration)}).IsExpired(epoch) {
 			// Nexus DB stores some nodes that are expired because
 			// an expiration event was never produced for them. Ignore them.
 			continue

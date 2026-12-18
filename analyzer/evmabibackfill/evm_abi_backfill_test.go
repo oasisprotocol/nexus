@@ -15,6 +15,12 @@ import (
 	"github.com/oasisprotocol/nexus/log"
 )
 
+const (
+	evmTypeAddress = "address"
+	evmTypeUint256 = "uint256"
+	evmArgWad      = "wad"
+)
+
 // TODO: Update WROSE source and add tests for more txs, mismatched txs, and custom errors
 
 type mockParsedEvent struct {
@@ -62,17 +68,17 @@ func TestParseEvent(t *testing.T) {
 		Args: []*abiEncodedArg{
 			{
 				Name:    "src",
-				EvmType: "address",
+				EvmType: evmTypeAddress,
 				Value:   ethCommon.HexToAddress("0xc37F8341Ac6e4a94538302bCd4d49Cf0852D30C0"),
 			},
 			{
 				Name:    "dst",
-				EvmType: "address",
+				EvmType: evmTypeAddress,
 				Value:   ethCommon.HexToAddress("0x59989A8fBff8be3d1deAFFF2b46B66B63ACB797e"),
 			},
 			{
-				Name:    "wad",
-				EvmType: "uint256",
+				Name:    evmArgWad,
+				EvmType: evmTypeUint256,
 				Value:   "876558921078386560",
 			},
 		},
@@ -118,8 +124,8 @@ func TestParseTransactionCall(t *testing.T) {
 			Name: common.Ptr("withdraw"),
 			Args: []*abiEncodedArg{
 				{
-					Name:    "wad",
-					EvmType: "uint256",
+					Name:    evmArgWad,
+					EvmType: evmTypeUint256,
 					Value:   "770545888011536171008",
 				},
 			},
@@ -129,12 +135,12 @@ func TestParseTransactionCall(t *testing.T) {
 			Args: []*abiEncodedArg{
 				{
 					Name:    "dst",
-					EvmType: "address",
+					EvmType: evmTypeAddress,
 					Value:   ethCommon.HexToAddress("0xE63c277a31A3dB66D075D8C5aA4E94428Ebb18F1"),
 				},
 				{
-					Name:    "wad",
-					EvmType: "uint256",
+					Name:    evmArgWad,
+					EvmType: evmTypeUint256,
 					Value:   "0",
 				},
 			},

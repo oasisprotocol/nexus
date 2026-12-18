@@ -21,6 +21,7 @@ type ReferenceSwap struct {
 
 var DefaultReferenceSwaps = map[common.ChainName]map[common.Runtime]ReferenceSwap{
 	common.ChainNameMainnet: {
+		// #nosec G101 -- These are public contract addresses, not credentials.
 		common.RuntimeSapphire: {
 			// illumineX factory
 			// https://docs.illuminex.xyz/illuminex-docs/misc/contracts#oasis-sapphire-mainnet

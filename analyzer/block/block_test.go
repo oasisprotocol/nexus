@@ -23,7 +23,11 @@ import (
 	pgTestUtil "github.com/oasisprotocol/nexus/storage/postgres/testutil"
 )
 
-const testsTimeout = 10 * time.Second
+const (
+	testsTimeout          = 10 * time.Second
+	testAnalyzerName      = "test_analyzer"
+	consensusAnalyzerName = "consensus"
+)
 
 // Default block based config used in slow-sync tests.
 var testBlockBasedConfig = &config.BlockBasedAnalyzerConfig{From: 1, To: 1_000, BatchSize: 100}
@@ -155,7 +159,7 @@ func TestFastSyncBlockAnalyzer(t *testing.T) {
 	ctx := context.Background()
 
 	db := setupDB(t)
-	p := &mockProcessor{name: "test_analyzer", storage: db}
+	p := &mockProcessor{name: testAnalyzerName, storage: db}
 	analyzer := setupAnalyzer(t, db, p, testBlockBasedConfig, analyzer.SlowSyncMode)
 
 	// Run the analyzer and ensure all blocks are processed.
@@ -191,7 +195,7 @@ func TestMultipleFastSyncBlockAnalyzers(t *testing.T) {
 	ps := []*mockProcessor{}
 	as := []analyzer.Analyzer{}
 	for i := 0; i < numAnalyzers; i++ {
-		p := &mockProcessor{name: "test_analyzer", storage: db}
+		p := &mockProcessor{name: testAnalyzerName, storage: db}
 		analyzer := setupAnalyzerWithPreWork(t, db, p, testFastSyncBlockBasedConfig, analyzer.FastSyncMode)
 		ps = append(ps, p)
 		as = append(as, analyzer)
@@ -241,7 +245,7 @@ func TestFailingFastSyncBlockAnalyzers(t *testing.T) {
 				return fmt.Errorf("failing analyzer")
 			}
 		}
-		p := &mockProcessor{name: "test_analyzer", storage: db, fail: fail}
+		p := &mockProcessor{name: testAnalyzerName, storage: db, fail: fail}
 		analyzer := setupAnalyzerWithPreWork(t, db, p, testFastSyncBlockBasedConfig, analyzer.FastSyncMode)
 		ps = append(ps, p)
 		as = append(as, analyzer)
@@ -321,7 +325,7 @@ func TestSlowSyncBlockAnalyzer(t *testing.T) {
 	ctx := context.Background()
 
 	db := setupDB(t)
-	p := &mockProcessor{name: "test_analyzer", storage: db}
+	p := &mockProcessor{name: testAnalyzerName, storage: db}
 	analyzer := setupAnalyzerWithPreWork(t, db, p, testBlockBasedConfig, analyzer.SlowSyncMode)
 
 	// Run the analyzer and ensure all blocks are processed.
@@ -354,7 +358,7 @@ func TestFailingSlowSyncBlockAnalyzer(t *testing.T) {
 	ctx := context.Background()
 
 	db := setupDB(t)
-	p := &mockProcessor{name: "test_analyzer", storage: db, fail: func(height uint64) error {
+	p := &mockProcessor{name: testAnalyzerName, storage: db, fail: func(height uint64) error {
 		// Fail ~5% of the time.
 		if rand.Float64() > 0.95 { // /nolint:gosec // G404: Use of weak random number generator (math/rand instead of crypto/rand).
 			return fmt.Errorf("failed by chance")
@@ -437,19 +441,19 @@ func TestFinalizeFastSync(t *testing.T) {
 
 	// Run multiple analyzers, each on a separate block range, to simulate past Nexus invocations.
 	// Note: The .Start() call blocks until the analyzer finishes.
-	p := &mockProcessor{name: "consensus", storage: db}
+	p := &mockProcessor{name: consensusAnalyzerName, storage: db}
 	setupAnalyzerWithPreWork(t, db, p, &config.BlockBasedAnalyzerConfig{From: 1, To: 10, FastSync: &config.FastSyncConfig{To: 10}}, analyzer.FastSyncMode).Start(ctx)
 	require.Nil(t, p.fastSyncFinalizedAt,
 		fmt.Sprintf("fast-sync analyzer should never finalize fast-sync, but it did at %d", p.fastSyncFinalizedAt))
 
-	p = &mockProcessor{name: "consensus", storage: db}
+	p = &mockProcessor{name: consensusAnalyzerName, storage: db}
 	setupAnalyzerWithPreWork(t, db, p, &config.BlockBasedAnalyzerConfig{From: 5, To: 20}, analyzer.SlowSyncMode).Start(ctx)
 	require.NotNil(t, p.fastSyncFinalizedAt,
 		"slow-sync analyzer should have finalized fast sync because it's taking up work from a fast-sync analyzer")
 	require.Equal(t, int64(10), *p.fastSyncFinalizedAt,
 		"slow-sync analyzer should finalize fast-sync at the height of the last fast-processed block")
 
-	p = &mockProcessor{name: "consensus", storage: db}
+	p = &mockProcessor{name: consensusAnalyzerName, storage: db}
 	setupAnalyzerWithPreWork(t, db, p, &config.BlockBasedAnalyzerConfig{From: 21, To: 30}, analyzer.SlowSyncMode).Start(ctx)
 	require.Nil(t, p.fastSyncFinalizedAt,
 		"second slow-sync analyzer should not finalize fast-sync because its range extends an existing slow-sync-analyzed range")
@@ -462,7 +466,7 @@ func TestSoftEqueueGaps(t *testing.T) {
 
 	// Returns a sorted list of all heights that have an entry in the processed_blocks table (even if not completed).
 	getHeights := func() []uint64 {
-		rows, err := db.Query(ctx, "SELECT height FROM analysis.processed_blocks WHERE analyzer = $1 ORDER BY height", "consensus")
+		rows, err := db.Query(ctx, "SELECT height FROM analysis.processed_blocks WHERE analyzer = $1 ORDER BY height", consensusAnalyzerName)
 		require.NoError(t, err)
 		heights := []uint64{}
 		for rows.Next() {
@@ -483,7 +487,7 @@ func TestSoftEqueueGaps(t *testing.T) {
 	// Runs the query that we're testing.
 	enqueueGaps := func(from, to int64) {
 		batch := &storage.QueryBatch{}
-		batch.Queue(queries.SoftEnqueueGapsInProcessedBlocks, "consensus", from, to)
+		batch.Queue(queries.SoftEnqueueGapsInProcessedBlocks, consensusAnalyzerName, from, to)
 		require.NoError(t, db.SendBatch(ctx, batch))
 	}
 
@@ -492,9 +496,9 @@ func TestSoftEqueueGaps(t *testing.T) {
 	require.Equal(t, []uint64{}, getHeights())
 
 	// Pretend some blocks are already processed.
-	markAsProcessed("consensus", 3)
-	markAsProcessed("consensus", 4)
-	markAsProcessed("consensus", 6)
+	markAsProcessed(consensusAnalyzerName, 3)
+	markAsProcessed(consensusAnalyzerName, 4)
+	markAsProcessed(consensusAnalyzerName, 6)
 	require.Equal(t, []uint64{3, 4, 6}, getHeights())
 
 	// Fill the gaps.
@@ -510,10 +514,10 @@ func TestRefuseSlowSyncOnDirtyRange(t *testing.T) {
 
 	// Run multiple analyzers, each on a separate block range, to simulate past Nexus invocations.
 	// Note: The .Start() call blocks until the analyzer finishes.
-	p := &mockProcessor{name: "consensus", storage: db}
+	p := &mockProcessor{name: consensusAnalyzerName, storage: db}
 	setupAnalyzer(t, db, p, &config.BlockBasedAnalyzerConfig{From: 3, To: 10}, analyzer.SlowSyncMode).Start(ctx)
 
-	p = &mockProcessor{name: "consensus", storage: db}
+	p = &mockProcessor{name: consensusAnalyzerName, storage: db}
 	a := setupAnalyzer(t, db, p, &config.BlockBasedAnalyzerConfig{From: 1, To: 15}, analyzer.SlowSyncMode)
 	pCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
@@ -521,7 +525,7 @@ func TestRefuseSlowSyncOnDirtyRange(t *testing.T) {
 	cancel()
 
 	// Patch up the holes with a fast-sync analyzer.
-	fp := &mockProcessor{name: "consensus", storage: db}
+	fp := &mockProcessor{name: consensusAnalyzerName, storage: db}
 	setupAnalyzerWithPreWork(t, db, fp, &config.BlockBasedAnalyzerConfig{From: 1, To: 10, FastSync: &config.FastSyncConfig{To: 10}}, analyzer.FastSyncMode).Start(ctx)
 	require.Equal(t, fp.processedBlocks, map[uint64]struct{}{1: {}, 2: {}},
 		"fast-sync analyzer should have processed the missing blocks")

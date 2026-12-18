@@ -17,6 +17,11 @@ import (
 
 // These tests are based on oasis-sdk/runtime-sdk/modules/evm/src/raw_tx.rs.
 
+const (
+	testFromAddress = "d02d72e067e77158444ef2020ff2d325f929b363"
+	testToAddress   = "cccccccccccccccccccccccccccccccccccccccc"
+)
+
 type commonDetails struct {
 	value              uint64
 	gasLimit           uint64
@@ -172,10 +177,10 @@ func TestDecodeTypes(t *testing.T) {
 				value:              0,
 				gasLimit:           50_000,
 				effectiveFeeAmount: 50_000_000,
-				from:               "d02d72e067e77158444ef2020ff2d325f929b363",
+				from:               testFromAddress,
 				nonce:              1,
 			},
-			to:   "cccccccccccccccccccccccccccccccccccccccc",
+			to:   testToAddress,
 			data: "",
 		},
 	)
@@ -187,10 +192,10 @@ func TestDecodeTypes(t *testing.T) {
 				value:              0,
 				gasLimit:           50_000,
 				effectiveFeeAmount: 50_000_000,
-				from:               "d02d72e067e77158444ef2020ff2d325f929b363",
+				from:               testFromAddress,
 				nonce:              2,
 			},
-			to:   "cccccccccccccccccccccccccccccccccccccccc",
+			to:   testToAddress,
 			data: "",
 		},
 	)
@@ -203,10 +208,10 @@ func TestDecodeTypes(t *testing.T) {
 				value:              0,
 				gasLimit:           50_000,
 				effectiveFeeAmount: 5500000,
-				from:               "d02d72e067e77158444ef2020ff2d325f929b363",
+				from:               testFromAddress,
 				nonce:              3,
 			},
-			to:   "cccccccccccccccccccccccccccccccccccccccc",
+			to:   testToAddress,
 			data: "",
 		},
 	)

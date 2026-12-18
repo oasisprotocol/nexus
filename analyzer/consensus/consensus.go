@@ -222,6 +222,7 @@ func (m *processor) debugDumpGenesisJSON(genesisDoc *nodeapi.GenesisDocument, he
 		m.logger.Error("failed to marshal genesis document", "err", err)
 		return
 	}
+	// #nosec G703 -- The debug output path is intentionally configured via NEXUS_DUMP_GENESIS.
 	if err := os.WriteFile(debugPath, prettyJSON, 0o600 /* Permissions: rw------- */); err != nil {
 		m.logger.Error("failed to write genesis JSON to file", "err", err)
 	} else {
@@ -246,6 +247,7 @@ func (m *processor) processGenesis(ctx context.Context, genesisDoc *nodeapi.Gene
 		if err != nil {
 			return err
 		}
+		// #nosec G703 -- The debug output path is intentionally configured via NEXUS_DUMP_GENESIS_SQL.
 		if err := os.WriteFile(debugPath, queries, 0o600 /* Permissions: rw------- */); err != nil {
 			gen.logger.Error("failed to write genesis queries to file", "err", err)
 		} else {
@@ -601,7 +603,7 @@ func (m *processor) queueTransactionInserts(batch *storage.QueryBatch, data *con
 
 		// TODO: Use event when available
 		// https://github.com/oasisprotocol/oasis-core/issues/4818
-		if tx.Method == "staking.AmendCommissionSchedule" && result.IsSuccess() {
+		if tx.Method == txMethodStakingAmendCommissionSchedule && result.IsSuccess() {
 			var rawSchedule staking.AmendCommissionSchedule
 			if err := cbor.Unmarshal(tx.Body, &rawSchedule); err != nil {
 				return err

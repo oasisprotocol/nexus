@@ -16,6 +16,9 @@ import (
 const (
 	Erc20Transfer = "Transfer"
 	Erc20Approval = "Approval"
+
+	paramRuntime           = "runtime"
+	paramWindowStepSeconds = "window_step_seconds"
 )
 
 // ErrMalformedInputAddress is returned when the input address is malformed.
@@ -67,7 +70,7 @@ func (c Runtime) IsValid() bool {
 
 func (c Runtime) Validate() (common.Runtime, error) {
 	if !c.IsValid() {
-		return "", &InvalidParamFormatError{ParamName: "runtime", Err: fmt.Errorf("not a valid runtime value: %s", c)}
+		return "", &InvalidParamFormatError{ParamName: paramRuntime, Err: fmt.Errorf("not a valid runtime value: %s", c)}
 	}
 	switch c {
 	case RuntimeCipher:
@@ -81,7 +84,7 @@ func (c Runtime) Validate() (common.Runtime, error) {
 	case RuntimePontusxdev:
 		return common.RuntimePontusxDev, nil
 	default:
-		return "", &InvalidParamFormatError{ParamName: "runtime", Err: fmt.Errorf("not a valid runtime value: %s", c)}
+		return "", &InvalidParamFormatError{ParamName: paramRuntime, Err: fmt.Errorf("not a valid runtime value: %s", c)}
 	}
 }
 
@@ -93,7 +96,7 @@ func (p *GetLayerStatsActiveAccountsParams) Validate() error {
 	if *p.WindowStepSeconds == 300 || *p.WindowStepSeconds == 86400 {
 		return nil
 	}
-	return &InvalidParamFormatError{ParamName: "window_step_seconds", Err: fmt.Errorf("invalid value: %d", *p.WindowStepSeconds)}
+	return &InvalidParamFormatError{ParamName: paramWindowStepSeconds, Err: fmt.Errorf("invalid value: %d", *p.WindowStepSeconds)}
 }
 
 // Converts the input text into a valid oasis-core Address. The input

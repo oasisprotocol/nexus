@@ -27,7 +27,7 @@ func NewDefaultRequestMetrics(pkg string) RequestMetrics {
 				Name: fmt.Sprintf("%s_requests", pkg),
 				Help: "How many service requests were made, partitioned by request endpoint and status.",
 			},
-			[]string{"endpoint", "status"}, // Labels.
+			[]string{"endpoint", labelStatus}, // Labels.
 		),
 		requestLatencies: prometheus.NewHistogramVec(
 			prometheus.HistogramOpts{

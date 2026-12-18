@@ -31,76 +31,95 @@ import (
 	vaultEden "github.com/oasisprotocol/nexus/coreapi/v24.0/vault/api"
 )
 
+const (
+	txMethodGovernanceSubmitProposal       = "governance.SubmitProposal"
+	txMethodGovernanceCastVote             = "governance.CastVote"
+	txMethodKeymanagerUpdatePolicy         = "keymanager.UpdatePolicy"
+	txMethodRegistryRegisterEntity         = "registry.RegisterEntity"
+	txMethodRegistryRegisterNode           = "registry.RegisterNode"
+	txMethodRegistryUnfreezeNode           = "registry.UnfreezeNode"
+	txMethodRegistryRegisterRuntime        = "registry.RegisterRuntime"
+	txMethodRoothashExecutorCommit         = "roothash.ExecutorCommit"
+	txMethodRoothashEvidence               = "roothash.Evidence"
+	txMethodStakingTransfer                = "staking.Transfer"
+	txMethodStakingBurn                    = "staking.Burn"
+	txMethodStakingAddEscrow               = "staking.AddEscrow"
+	txMethodStakingReclaimEscrow           = "staking.ReclaimEscrow"
+	txMethodStakingAmendCommissionSchedule = "staking.AmendCommissionSchedule"
+	txMethodStakingAllow                   = "staking.Allow"
+	txMethodStakingWithdraw                = "staking.Withdraw"
+)
+
 var bodyTypeForTxMethodCobalt = map[string]interface{}{
-	"beacon.PVSSCommit":                beaconCobalt.PVSSCommit{},
-	"beacon.PVSSReveal":                beaconCobalt.PVSSReveal{},
-	"governance.SubmitProposal":        governanceCobalt.ProposalContent{},
-	"governance.CastVote":              governanceCobalt.ProposalVote{},
-	"keymanager.UpdatePolicy":          keymanagerCobalt.SignedPolicySGX{},
-	"registry.RegisterEntity":          entity.SignedEntity{},  // We didn't vendor the entity Cobalt package because it's identical
-	"registry.RegisterNode":            node.MultiSignedNode{}, // We didn't vendor the node Cobalt package because it's identical
-	"registry.UnfreezeNode":            registryCobalt.UnfreezeNode{},
-	"registry.RegisterRuntime":         registryCobalt.Runtime{},
-	"roothash.ExecutorCommit":          roothashCobalt.ExecutorCommit{},
-	"roothash.ExecutorProposerTimeout": roothashCobalt.ExecutorProposerTimeoutRequest{},
-	"roothash.Evidence":                roothashCobalt.Evidence{},
-	"staking.Transfer":                 stakingCobalt.Transfer{},
-	"staking.Burn":                     stakingCobalt.Burn{},
-	"staking.AddEscrow":                stakingCobalt.Escrow{},
-	"staking.ReclaimEscrow":            stakingCobalt.ReclaimEscrow{},
-	"staking.AmendCommissionSchedule":  stakingCobalt.AmendCommissionSchedule{},
-	"staking.Allow":                    stakingCobalt.Allow{},
-	"staking.Withdraw":                 stakingCobalt.Withdraw{},
+	"beacon.PVSSCommit":                    beaconCobalt.PVSSCommit{},
+	"beacon.PVSSReveal":                    beaconCobalt.PVSSReveal{},
+	txMethodGovernanceSubmitProposal:       governanceCobalt.ProposalContent{},
+	txMethodGovernanceCastVote:             governanceCobalt.ProposalVote{},
+	txMethodKeymanagerUpdatePolicy:         keymanagerCobalt.SignedPolicySGX{},
+	txMethodRegistryRegisterEntity:         entity.SignedEntity{},  // We didn't vendor the entity Cobalt package because it's identical
+	txMethodRegistryRegisterNode:           node.MultiSignedNode{}, // We didn't vendor the node Cobalt package because it's identical
+	txMethodRegistryUnfreezeNode:           registryCobalt.UnfreezeNode{},
+	txMethodRegistryRegisterRuntime:        registryCobalt.Runtime{},
+	txMethodRoothashExecutorCommit:         roothashCobalt.ExecutorCommit{},
+	"roothash.ExecutorProposerTimeout":     roothashCobalt.ExecutorProposerTimeoutRequest{},
+	txMethodRoothashEvidence:               roothashCobalt.Evidence{},
+	txMethodStakingTransfer:                stakingCobalt.Transfer{},
+	txMethodStakingBurn:                    stakingCobalt.Burn{},
+	txMethodStakingAddEscrow:               stakingCobalt.Escrow{},
+	txMethodStakingReclaimEscrow:           stakingCobalt.ReclaimEscrow{},
+	txMethodStakingAmendCommissionSchedule: stakingCobalt.AmendCommissionSchedule{},
+	txMethodStakingAllow:                   stakingCobalt.Allow{},
+	txMethodStakingWithdraw:                stakingCobalt.Withdraw{},
 }
 
 var bodyTypeForTxMethodDamask = map[string]interface{}{
-	"beacon.VRFProve":                  beacon.VRFProve{},
-	"governance.SubmitProposal":        governance.ProposalContent{},
-	"governance.CastVote":              governance.ProposalVote{},
-	"keymanager.UpdatePolicy":          keymanager.SignedPolicySGX{},
-	"registry.RegisterEntity":          entity.SignedEntity{}, // We didn't vendor the entityDamask package because it's identical
-	"registry.DeregisterEntity":        registry.DeregisterEntity{},
-	"registry.RegisterNode":            node.MultiSignedNode{}, // We didn't vendor the node Damask package because it's identical
-	"registry.UnfreezeNode":            registry.UnfreezeNode{},
-	"registry.RegisterRuntime":         registry.Runtime{},
-	"registry.ProveFreshness":          registry.Runtime{}, // not sure when the proveFreshness tx body changed; so we keep the old one here.
-	"roothash.ExecutorCommit":          roothash.ExecutorCommit{},
-	"roothash.ExecutorProposerTimeout": roothash.ExecutorProposerTimeoutRequest{},
-	"roothash.Evidence":                roothash.Evidence{},
-	"roothash.SubmitMsg":               roothash.SubmitMsg{},
-	"staking.Transfer":                 staking.Transfer{},
-	"staking.Burn":                     staking.Burn{},
-	"staking.AddEscrow":                staking.Escrow{},
-	"staking.ReclaimEscrow":            staking.ReclaimEscrow{},
-	"staking.AmendCommissionSchedule":  staking.AmendCommissionSchedule{},
-	"staking.Allow":                    staking.Allow{},
-	"staking.Withdraw":                 staking.Withdraw{},
+	"beacon.VRFProve":                      beacon.VRFProve{},
+	txMethodGovernanceSubmitProposal:       governance.ProposalContent{},
+	txMethodGovernanceCastVote:             governance.ProposalVote{},
+	txMethodKeymanagerUpdatePolicy:         keymanager.SignedPolicySGX{},
+	txMethodRegistryRegisterEntity:         entity.SignedEntity{}, // We didn't vendor the entityDamask package because it's identical
+	"registry.DeregisterEntity":            registry.DeregisterEntity{},
+	txMethodRegistryRegisterNode:           node.MultiSignedNode{}, // We didn't vendor the node Damask package because it's identical
+	txMethodRegistryUnfreezeNode:           registry.UnfreezeNode{},
+	txMethodRegistryRegisterRuntime:        registry.Runtime{},
+	"registry.ProveFreshness":              registry.Runtime{}, // not sure when the proveFreshness tx body changed; so we keep the old one here.
+	txMethodRoothashExecutorCommit:         roothash.ExecutorCommit{},
+	"roothash.ExecutorProposerTimeout":     roothash.ExecutorProposerTimeoutRequest{},
+	txMethodRoothashEvidence:               roothash.Evidence{},
+	"roothash.SubmitMsg":                   roothash.SubmitMsg{},
+	txMethodStakingTransfer:                staking.Transfer{},
+	txMethodStakingBurn:                    staking.Burn{},
+	txMethodStakingAddEscrow:               staking.Escrow{},
+	txMethodStakingReclaimEscrow:           staking.ReclaimEscrow{},
+	txMethodStakingAmendCommissionSchedule: staking.AmendCommissionSchedule{},
+	txMethodStakingAllow:                   staking.Allow{},
+	txMethodStakingWithdraw:                staking.Withdraw{},
 }
 
 var bodyTypeForTxMethodEden = map[string]interface{}{
-	"beacon.VRFProve":                   beaconEden.VRFProve{},
-	"consensus.Meta":                    consensusEden.BlockMetadata{},
-	"governance.SubmitProposal":         governanceEden.ProposalContent{},
-	"governance.CastVote":               governanceEden.ProposalVote{},
-	"keymanager.PublishMasterSecret":    keymanagerSecretsEden.SignedEncryptedMasterSecret{},
-	"keymanager.PublishEphemeralSecret": keymanagerSecretsEden.SignedEncryptedEphemeralSecret{},
-	"keymanager.UpdatePolicy":           keymanagerSecretsEden.SignedPolicySGX{},
-	"registry.RegisterEntity":           entity.SignedEntity{},
-	"registry.DeregisterEntity":         registryEden.DeregisterEntity{},
-	"registry.RegisterNode":             node.MultiSignedNode{},
-	"registry.UnfreezeNode":             registryEden.UnfreezeNode{},
-	"registry.RegisterRuntime":          registryEden.Runtime{},
-	"registry.ProveFreshness":           freshnessProofEden{},
-	"roothash.ExecutorCommit":           roothashEden.ExecutorCommit{},
-	"roothash.Evidence":                 roothashEden.Evidence{},
-	"roothash.SubmitMsg":                roothashEden.SubmitMsg{},
-	"staking.Transfer":                  stakingEden.Transfer{},
-	"staking.Burn":                      stakingEden.Burn{},
-	"staking.AddEscrow":                 stakingEden.Escrow{},
-	"staking.ReclaimEscrow":             stakingEden.ReclaimEscrow{},
-	"staking.AmendCommissionSchedule":   stakingEden.AmendCommissionSchedule{},
-	"staking.Allow":                     stakingEden.Allow{},
-	"staking.Withdraw":                  stakingEden.Withdraw{},
+	"beacon.VRFProve":                      beaconEden.VRFProve{},
+	"consensus.Meta":                       consensusEden.BlockMetadata{},
+	txMethodGovernanceSubmitProposal:       governanceEden.ProposalContent{},
+	txMethodGovernanceCastVote:             governanceEden.ProposalVote{},
+	"keymanager.PublishMasterSecret":       keymanagerSecretsEden.SignedEncryptedMasterSecret{},
+	"keymanager.PublishEphemeralSecret":    keymanagerSecretsEden.SignedEncryptedEphemeralSecret{},
+	txMethodKeymanagerUpdatePolicy:         keymanagerSecretsEden.SignedPolicySGX{},
+	txMethodRegistryRegisterEntity:         entity.SignedEntity{},
+	"registry.DeregisterEntity":            registryEden.DeregisterEntity{},
+	txMethodRegistryRegisterNode:           node.MultiSignedNode{},
+	txMethodRegistryUnfreezeNode:           registryEden.UnfreezeNode{},
+	txMethodRegistryRegisterRuntime:        registryEden.Runtime{},
+	"registry.ProveFreshness":              freshnessProofEden{},
+	txMethodRoothashExecutorCommit:         roothashEden.ExecutorCommit{},
+	txMethodRoothashEvidence:               roothashEden.Evidence{},
+	"roothash.SubmitMsg":                   roothashEden.SubmitMsg{},
+	txMethodStakingTransfer:                stakingEden.Transfer{},
+	txMethodStakingBurn:                    stakingEden.Burn{},
+	txMethodStakingAddEscrow:               stakingEden.Escrow{},
+	txMethodStakingReclaimEscrow:           stakingEden.ReclaimEscrow{},
+	txMethodStakingAmendCommissionSchedule: stakingEden.AmendCommissionSchedule{},
+	txMethodStakingAllow:                   stakingEden.Allow{},
+	txMethodStakingWithdraw:                stakingEden.Withdraw{},
 	// Added in v24.0.
 	"keymanager/churp.Apply":   keymanagerChurpEden.ApplicationRequest{},
 	"keymanager/churp.Confirm": keymanagerChurpEden.ConfirmationRequest{},

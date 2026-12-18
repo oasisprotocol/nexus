@@ -1,4 +1,4 @@
-FROM golang:1.25-trixie AS nexus-builder
+FROM golang:1.27-trixie AS nexus-builder
 
 WORKDIR /code/go
 
@@ -12,7 +12,7 @@ RUN \
 
 ############
 
-FROM golang:1.25-trixie AS nexus
+FROM golang:1.27-trixie AS nexus
 
 WORKDIR /nexus
 
