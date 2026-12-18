@@ -591,22 +591,11 @@
     {
       "block": 26475352,
       "body": {
-        "round": 11286951
+        "round": 10288107
       },
-      "roothash_runtime": "emerald",
-      "roothash_runtime_id": "00000000000000000000000000000000000000000000000072c8215e60d5bca7",
-      "roothash_runtime_round": 11286951,
-      "timestamp": "2025-05-06T16:20:07Z",
-      "type": "roothash.finalized"
-    },
-    {
-      "block": 26475352,
-      "body": {
-        "round": 7018900
-      },
-      "roothash_runtime": "pontusx_dev",
-      "roothash_runtime_id": "0000000000000000000000000000000000000000000000004febe52eb412b421",
-      "roothash_runtime_round": 7018900,
+      "roothash_runtime": "cipher",
+      "roothash_runtime_id": "0000000000000000000000000000000000000000000000000000000000000000",
+      "roothash_runtime_round": 10288107,
       "timestamp": "2025-05-06T16:20:07Z",
       "type": "roothash.finalized"
     },
@@ -624,11 +613,22 @@
     {
       "block": 26475352,
       "body": {
-        "round": 10288107
+        "round": 7018900
       },
-      "roothash_runtime": "cipher",
-      "roothash_runtime_id": "0000000000000000000000000000000000000000000000000000000000000000",
-      "roothash_runtime_round": 10288107,
+      "roothash_runtime": "pontusx_dev",
+      "roothash_runtime_id": "0000000000000000000000000000000000000000000000004febe52eb412b421",
+      "roothash_runtime_round": 7018900,
+      "timestamp": "2025-05-06T16:20:07Z",
+      "type": "roothash.finalized"
+    },
+    {
+      "block": 26475352,
+      "body": {
+        "round": 11286951
+      },
+      "roothash_runtime": "emerald",
+      "roothash_runtime_id": "00000000000000000000000000000000000000000000000072c8215e60d5bca7",
+      "roothash_runtime_round": 11286951,
       "timestamp": "2025-05-06T16:20:07Z",
       "type": "roothash.finalized"
     },
@@ -1877,22 +1877,11 @@
     {
       "block": 26475350,
       "body": {
-        "round": 11286949
+        "round": 10288105
       },
-      "roothash_runtime": "emerald",
-      "roothash_runtime_id": "00000000000000000000000000000000000000000000000072c8215e60d5bca7",
-      "roothash_runtime_round": 11286949,
-      "timestamp": "2025-05-06T16:19:56Z",
-      "type": "roothash.finalized"
-    },
-    {
-      "block": 26475350,
-      "body": {
-        "round": 7018898
-      },
-      "roothash_runtime": "pontusx_dev",
-      "roothash_runtime_id": "0000000000000000000000000000000000000000000000004febe52eb412b421",
-      "roothash_runtime_round": 7018898,
+      "roothash_runtime": "cipher",
+      "roothash_runtime_id": "0000000000000000000000000000000000000000000000000000000000000000",
+      "roothash_runtime_round": 10288105,
       "timestamp": "2025-05-06T16:19:56Z",
       "type": "roothash.finalized"
     },
@@ -1910,11 +1899,22 @@
     {
       "block": 26475350,
       "body": {
-        "round": 10288105
+        "round": 7018898
       },
-      "roothash_runtime": "cipher",
-      "roothash_runtime_id": "0000000000000000000000000000000000000000000000000000000000000000",
-      "roothash_runtime_round": 10288105,
+      "roothash_runtime": "pontusx_dev",
+      "roothash_runtime_id": "0000000000000000000000000000000000000000000000004febe52eb412b421",
+      "roothash_runtime_round": 7018898,
+      "timestamp": "2025-05-06T16:19:56Z",
+      "type": "roothash.finalized"
+    },
+    {
+      "block": 26475350,
+      "body": {
+        "round": 11286949
+      },
+      "roothash_runtime": "emerald",
+      "roothash_runtime_id": "00000000000000000000000000000000000000000000000072c8215e60d5bca7",
+      "roothash_runtime_round": 11286949,
       "timestamp": "2025-05-06T16:19:56Z",
       "type": "roothash.finalized"
     },
