@@ -424,9 +424,6 @@ func (b *blockBasedAnalyzer) Start(ctx context.Context) {
 		batchCtx, batchCtxCancel := context.WithTimeout(ctx, (lockExpiryMinutes-1)*time.Minute)
 		var numProcessed int
 		numProcessed, batchErr = b.processBatch(batchCtx, heights)
-		if batchErr != nil {
-			b.unlockBlocks(ctx, heights) // Unlock the blocks so they can be picked up sooner.
-		}
 		batchCtxCancel()
 
 		// Backoff update.
@@ -461,6 +458,7 @@ func (b *blockBasedAnalyzer) Start(ctx context.Context) {
 func (b *blockBasedAnalyzer) processBatch(ctx context.Context, heights []uint64) (int, error) {
 	processed := 0
 	nodeHeight := -1
+	var lastErr error
 	for _, height := range heights {
 		// If the context is close to expiring, do not attempt more blocks and unlock the blocks.
 		if expiresWithin(ctx, processBlockTimeout) {
@@ -482,6 +480,7 @@ func (b *blockBasedAnalyzer) processBatch(ctx context.Context, heights []uint64)
 		bCtx, cancel := context.WithTimeout(ctx, processBlockTimeout)
 		if err := b.processor.ProcessBlock(bCtx, height); err != nil {
 			cancel()
+			lastErr = err
 
 			// Unlock the failed block, so it can be retried sooner.
 			b.unlockBlocks(ctx, []uint64{height})
@@ -511,6 +510,11 @@ func (b *blockBasedAnalyzer) processBatch(ctx context.Context, heights []uint64)
 		}
 	}
 
+	if processed == 0 {
+		// Propagate the error if no block in the batch succeeded, so the caller
+		// backs off instead of immediately retrying the same failed blocks.
+		return processed, lastErr
+	}
 	return processed, nil
 }
 

@@ -17,6 +17,12 @@ import (
 	"github.com/oasisprotocol/nexus/storage/oasis/nodeapi"
 )
 
+const (
+	evmModuleName         = "evm"
+	evmEthereumModuleName = "evm.ethereum.v0"
+	evmCallMethod         = "evm.Call"
+)
+
 // Use sapphire paratime config for testing.
 var sapphireParatime = sdkConfig.DefaultNetworks.All["mainnet"].ParaTimes.All["sapphire"]
 
@@ -49,9 +55,9 @@ type mockEvmEncrypted struct {
 func TestPlaintextError(t *testing.T) {
 	inputs := []mockError{
 		{"core", 0, "core: invalid call format: Tag verification failed"},
-		{"evm", 0, "execution failed: out of fund"},
-		{"evm", 8, "reverted: Game not exist"},
-		{"evm", 8, `reverted: invalid reason prefix: 'EAlgywAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM'`},
+		{evmModuleName, 0, "execution failed: out of fund"},
+		{evmModuleName, 8, "reverted: Game not exist"},
+		{evmModuleName, 8, `reverted: invalid reason prefix: 'EAlgywAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM'`},
 	}
 	for _, input := range inputs {
 		msg := tryParseErrorMessage(input.module, input.code, input.message)
@@ -62,7 +68,7 @@ func TestPlaintextError(t *testing.T) {
 
 func TestKnownStringError(t *testing.T) {
 	inputs := map[string]mockError{
-		"reverted: too late to submit": {module: "evm", code: 8, message: "reverted: CMN5oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJ0b28gbGF0ZSB0byBzdWJtaXQAAAAAAAAAAAAAAAAAAA=="},
+		"reverted: too late to submit": {module: evmModuleName, code: 8, message: "reverted: CMN5oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJ0b28gbGF0ZSB0byBzdWJtaXQAAAAAAAAAAAAAAAAAAA=="},
 	}
 	for parsed, input := range inputs {
 		msg := tryParseErrorMessage(input.module, input.code, input.message)
@@ -73,8 +79,8 @@ func TestKnownStringError(t *testing.T) {
 
 func TestUnknownError(t *testing.T) {
 	inputs := []mockError{
-		{module: "evm", code: 8, message: "reverted: b+19hQ=="},                                         // TooSoon()
-		{module: "evm", code: 8, message: "reverted: EYzapwAAAAAAAAAAAAAAAH3y4TP8/2EqpGmV6CpUM19xa2a+"}, // OwnableUnauthorizedAccount(address)
+		{module: evmModuleName, code: 8, message: "reverted: b+19hQ=="},                                         // TooSoon()
+		{module: evmModuleName, code: 8, message: "reverted: EYzapwAAAAAAAAAAAAAAAH3y4TP8/2EqpGmV6CpUM19xa2a+"}, // OwnableUnauthorizedAccount(address)
 	}
 	for _, input := range inputs {
 		msg := tryParseErrorMessage(input.module, input.code, input.message)
@@ -83,7 +89,7 @@ func TestUnknownError(t *testing.T) {
 }
 
 func TestEmptyError(t *testing.T) {
-	emptyErr := mockError{module: "evm", code: 8, message: "reverted: "}
+	emptyErr := mockError{module: evmModuleName, code: 8, message: "reverted: "}
 	msg := tryParseErrorMessage(emptyErr.module, emptyErr.code, emptyErr.message)
 	require.NotNil(t, msg, "failed to extract default error message")
 	require.Equal(t, DefaultTxRevertErrMsg, *msg, "tryParseErrorMessage extracted a message that differed from the expected default error message")
@@ -100,7 +106,7 @@ func TestExtractSuccessfulEncryptedTx(t *testing.T) {
 				Body: txBody,
 				AuthProofs: []types.AuthProof{
 					{
-						Module: "evm.ethereum.v0",
+						Module: evmEthereumModuleName,
 					},
 				},
 			},
@@ -112,7 +118,7 @@ func TestExtractSuccessfulEncryptedTx(t *testing.T) {
 	expected := mockTxData{
 		Raw:       "glkBOvkBN4I3PoUXSHboAIMPQkCUEdUT2uJ0yd+UdaO5VsqYO5S7DcCAuM2iZGJvZHmjYnBrWCCJ9FGD3kgfVBLjnSdByZbZaM7UBqhUnCCTGFJCn5mrcWRkYXRhWHzvLnWDebSSedKObXeJYM1ncLmYnfK1mF3jvkpmPEcA4r5cBC22jUQ4HrNIEFG3yxID6wO+Avl/3qrCi0pQSQChbAKS2bH5E3ylYsLnMMHJR5yKaFgmGjUq6GNHoiB46CtBQYYejDh0lNKL9jlbL5Qz6ksApm8srOm5Oww+ZW5vbmNlT5dEkvlnMFo/p+ayp/sM72Zmb3JtYXQBgrYioEPmlNoGzr4hdDquCTvssDlZuy+n8YrCk15nKcduL19foA4tEDO9sNrWKh2D6relXBlpryuRsl5u/cSBAFayyjxlgaFmbW9kdWxlb2V2bS5ldGhlcmV1bS52MA==",
 		RawResult: "oWJva1g2oWJva6JkZGF0YVX3ddYzY+CD7g//9J9wiAxu/y39k9tlbm9uY2VPAAAAAAAyUhEAAAAAAAAA",
-		Method:    "evm.Call",
+		Method:    evmCallMethod,
 		EvmEncrypted: &mockEvmEncrypted{
 			Format:      "encrypted/x25519-deoxysii",
 			PublicKey:   "ifRRg95IH1QS450nQcmW2WjO1AaoVJwgkxhSQp+Zq3E=",
@@ -139,13 +145,13 @@ func TestExtractFailedEncryptedTx(t *testing.T) {
 				Body: txBody,
 				AuthProofs: []types.AuthProof{
 					{
-						Module: "evm.ethereum.v0",
+						Module: evmEthereumModuleName,
 					},
 				},
 			},
 			Result: types.CallResult{
 				Failed: &types.FailedCallResult{
-					Module:  "evm",
+					Module:  evmModuleName,
 					Code:    8,
 					Message: "reverted: CMN5oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJ0b28gbGF0ZSB0byBzdWJtaXQAAAAAAAAAAAAAAAAAAA==",
 				},
@@ -155,7 +161,7 @@ func TestExtractFailedEncryptedTx(t *testing.T) {
 	expected := mockTxData{
 		Raw:       "glkBO/kBOIMC9WyFF0h26ACDD0JAlNoePArHTy8Quwx2NcncaL09oMlbgLjNomRib2R5o2Jwa1gg1J4eYJMFJOgsOIbizj95UzBbQpjfJ+JbSKQJVWfeDWdkZGF0YVh8la9JIugvYVoLr9hTxyNOOg0iCm16ROSuJbNkRWz8vTOjOR87qiQW7gO+Kgrm/dxitUFf5B6nLMQWT9jFUYBpX4/NZK2pGoqTc8IaPl3vxExz4oMWwQrTv4APdnXsGX2J2elqxUmeDFKTTodESPphm2ZK6bsiaIDJOweHoWVub25jZU9lPeul4DuTe48dlfdJz+NmZm9ybWF0AYK2IaAm3W7WEpIRAGhs6eBDmur8pg2sM6ahlAHESlKQiLVKD6BhRdlog9obyPPY0xxz+pQryVTAXQNPr3UgDtvWJwjHqoGhZm1vZHVsZW9ldm0uZXRoZXJldW0udjA=",
 		RawResult: "oWRmYWlso2Rjb2RlCGZtb2R1bGVjZXZtZ21lc3NhZ2V4knJldmVydGVkOiBDTU41b0FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQWdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUJKMGIyOGdiR0YwWlNCMGJ5QnpkV0p0YVhRQUFBQUFBQUFBQUFBQUFBQUFBQT09",
-		Method:    "evm.Call",
+		Method:    evmCallMethod,
 		EvmEncrypted: &mockEvmEncrypted{
 			Format:      "encrypted/x25519-deoxysii",
 			PublicKey:   "1J4eYJMFJOgsOIbizj95UzBbQpjfJ+JbSKQJVWfeDWc=",
@@ -167,7 +173,7 @@ func TestExtractFailedEncryptedTx(t *testing.T) {
 		Success: common.Ptr(false),
 		Error: &TxError{
 			Code:       8,
-			Module:     "evm",
+			Module:     evmModuleName,
 			RawMessage: common.Ptr("reverted: CMN5oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABJ0b28gbGF0ZSB0byBzdWJtaXQAAAAAAAAAAAAAAAAAAA=="),
 			Message:    common.Ptr("reverted: too late to submit"),
 		},
@@ -188,7 +194,7 @@ func TestExtractSuccessfulUnecryptedTx(t *testing.T) {
 				Body: txBody,
 				AuthProofs: []types.AuthProof{
 					{
-						Module: "evm.ethereum.v0",
+						Module: evmEthereumModuleName,
 					},
 				},
 			},
@@ -200,7 +206,7 @@ func TestExtractSuccessfulUnecryptedTx(t *testing.T) {
 	expected := mockTxData{
 		Raw:          "glhz+HGDEpOvhRdIdugAgnUwlO2jlWZuVt2eLvO9x27uNztzhkDdiAFjRXjCzycUgIK2IqDZ9hicLCKMvkYPfcnxp7uKn+9ayRFBIZlSKutUaXuM/KBAnuTyW6fGXEVAEPOiMdEYPzyQDkW4EjFUMVVhpNf9/YGhZm1vZHVsZW9ldm0uZXRoZXJldW0udjA=",
 		RawResult:    "oWJva0A=",
-		Method:       "evm.Call",
+		Method:       evmCallMethod,
 		EvmEncrypted: nil,
 		Success:      common.Ptr(true),
 		Error:        nil,
@@ -220,13 +226,13 @@ func TestExtractFailedUnecryptedTx(t *testing.T) {
 				Body: txBody,
 				AuthProofs: []types.AuthProof{
 					{
-						Module: "evm.ethereum.v0",
+						Module: evmEthereumModuleName,
 					},
 				},
 			},
 			Result: types.CallResult{
 				Failed: &types.FailedCallResult{
-					Module:  "evm",
+					Module:  evmModuleName,
 					Code:    2,
 					Message: "execution failed: out of gas",
 				},
@@ -236,12 +242,12 @@ func TestExtractFailedUnecryptedTx(t *testing.T) {
 	expected := mockTxData{
 		Raw:          "glkBMfkBLoIHYIUXSHboAIMPQkCUptq0ggnAppbHmF7p7EYgDaVLdwOAuMSilNl1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGU2hhcm9uAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADVBoaWxtYV9LcmFrZW4AAAAAAAAAAAAAAAAAAAAAAAAAgrYhoBT1/sOrLtNUm5AvtNgjxvnbfafeJQ5Lshawm+OgH58loFwQN2gF+EMl0GajuA1vvzsJNZC9IP0oq+X7XAZM/NwVgaFmbW9kdWxlb2V2bS5ldGhlcmV1bS52MA==",
 		RawResult:    "oWRmYWlso2Rjb2RlAmZtb2R1bGVjZXZtZ21lc3NhZ2V4HGV4ZWN1dGlvbiBmYWlsZWQ6IG91dCBvZiBnYXM=",
-		Method:       "evm.Call",
+		Method:       evmCallMethod,
 		EvmEncrypted: nil,
 		Success:      common.Ptr(false),
 		Error: &TxError{
 			Code:       2,
-			Module:     "evm",
+			Module:     evmModuleName,
 			RawMessage: common.Ptr("execution failed: out of gas"),
 			Message:    common.Ptr("execution failed: out of gas"),
 		},

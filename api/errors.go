@@ -43,7 +43,7 @@ func (e ErrStorageError) Error() string {
 func HttpCodeForError(err error) int {
 	errVal := reflect.ValueOf(err)
 	// dereference an interface or pointer
-	if errVal.Kind() == reflect.Interface || errVal.Kind() == reflect.Ptr {
+	if errVal.Kind() == reflect.Interface || errVal.Kind() == reflect.Pointer {
 		errVal = errVal.Elem()
 	}
 	errType := errVal.Type()

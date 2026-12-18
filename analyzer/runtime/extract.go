@@ -43,6 +43,11 @@ import (
 const (
 	TxRevertErrPrefix     = "reverted: "
 	DefaultTxRevertErrMsg = "reverted without a message"
+
+	evmParamTypeAddress = "address"
+	evmParamTypeUint256 = "uint256"
+	evmParamNameOwner   = "owner"
+	evmParamNameSender  = "sender"
 )
 
 type BlockTransactionSignerData struct {
@@ -1097,17 +1102,17 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
 							Name:    "from",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   fromECAddr,
 						},
 						{
 							Name:    "to",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   toECAddr,
 						},
 						{
 							Name:    "value",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: value.String(),
@@ -1137,18 +1142,18 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogSignature = common.Ptr(ethCommon.BytesToHash(event.Topics[0]))
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
-							Name:    "owner",
-							EvmType: "address",
+							Name:    evmParamNameOwner,
+							EvmType: evmParamTypeAddress,
 							Value:   ownerECAddr,
 						},
 						{
 							Name:    "spender",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   spenderECAddr,
 						},
 						{
 							Name:    "value",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: value.String(),
@@ -1205,17 +1210,17 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
 							Name:    "from",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   fromECAddr,
 						},
 						{
 							Name:    "to",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   toECAddr,
 						},
 						{
 							Name:    "tokenID",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: tokenID.String(),
@@ -1246,18 +1251,18 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogSignature = common.Ptr(ethCommon.BytesToHash(event.Topics[0]))
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
-							Name:    "owner",
-							EvmType: "address",
+							Name:    evmParamNameOwner,
+							EvmType: evmParamTypeAddress,
 							Value:   ownerECAddr,
 						},
 						{
 							Name:    "approved",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   approvedECAddr,
 						},
 						{
 							Name:    "tokenID",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: tokenID.String(),
@@ -1287,13 +1292,13 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogSignature = common.Ptr(ethCommon.BytesToHash(event.Topics[0]))
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
-							Name:    "owner",
-							EvmType: "address",
+							Name:    evmParamNameOwner,
+							EvmType: evmParamTypeAddress,
 							Value:   ownerECAddr,
 						},
 						{
 							Name:    "operator",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   operatorECAddr,
 						},
 						{
@@ -1332,22 +1337,22 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
 							Name:    "token0",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   token0ECAddr,
 						},
 						{
 							Name:    "token1",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   token1ECAddr,
 						},
 						{
 							Name:    "pair",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   pairECAddr,
 						},
 						{
 							Name:    "",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: allPairsLength.String(),
@@ -1365,20 +1370,20 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogSignature = common.Ptr(ethCommon.BytesToHash(event.Topics[0]))
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
-							Name:    "sender",
-							EvmType: "address",
+							Name:    evmParamNameSender,
+							EvmType: evmParamTypeAddress,
 							Value:   senderECAddr,
 						},
 						{
 							Name:    "amount0",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount0.String(),
 						},
 						{
 							Name:    "amount1",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount1.String(),
@@ -1401,27 +1406,27 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogSignature = common.Ptr(ethCommon.BytesToHash(event.Topics[0]))
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
-							Name:    "sender",
-							EvmType: "address",
+							Name:    evmParamNameSender,
+							EvmType: evmParamTypeAddress,
 							Value:   senderECAddr,
 						},
 						{
 							Name:    "amount0",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount0.String(),
 						},
 						{
 							Name:    "amount1",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount1.String(),
 						},
 						{
 							Name:    "to",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   toECAddr,
 						},
 					}
@@ -1442,41 +1447,41 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogSignature = common.Ptr(ethCommon.BytesToHash(event.Topics[0]))
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
-							Name:    "sender",
-							EvmType: "address",
+							Name:    evmParamNameSender,
+							EvmType: evmParamTypeAddress,
 							Value:   senderECAddr,
 						},
 						{
 							Name:    "amount0In",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount0In.String(),
 						},
 						{
 							Name:    "amount1In",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount1In.String(),
 						},
 						{
 							Name:    "amount0Out",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount0Out.String(),
 						},
 						{
 							Name:    "amount1Out",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount1Out.String(),
 						},
 						{
 							Name:    "to",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   toECAddr,
 						},
 					}
@@ -1541,12 +1546,12 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
 							Name:    "dst",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   ownerECAddr,
 						},
 						{
 							Name:    "wad",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount.String(),
@@ -1575,12 +1580,12 @@ func extractEvents(blockData *BlockData, eventsRaw []nodeapi.RuntimeEvent) ([]*E
 					eventData.EvmLogParams = []*apiTypes.EvmAbiParam{
 						{
 							Name:    "src",
-							EvmType: "address",
+							EvmType: evmParamTypeAddress,
 							Value:   ownerECAddr,
 						},
 						{
 							Name:    "wad",
-							EvmType: "uint256",
+							EvmType: evmParamTypeUint256,
 							// JSON supports encoding big integers, but many clients (javascript, jq, etc.)
 							// will incorrectly parse them as floats. So we encode uint256 as a string instead.
 							Value: amount.String(),

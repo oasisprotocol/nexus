@@ -10,6 +10,11 @@ import (
 	"github.com/go-kit/log/level"
 )
 
+const (
+	logKeyModule  = "module"
+	logKeyMessage = "msg"
+)
+
 // Logger is a structured logger.
 type Logger struct {
 	logger log.Logger
@@ -61,7 +66,7 @@ func (l *Logger) Debug(msg string, keyvals ...interface{}) {
 	if l.level > LevelDebug {
 		return
 	}
-	keyvals = append([]interface{}{"module", l.module, "msg", msg}, keyvals...)
+	keyvals = append([]interface{}{logKeyModule, l.module, logKeyMessage, msg}, keyvals...)
 	_ = level.Debug(l.logger).Log(keyvals...)
 }
 
@@ -70,7 +75,7 @@ func (l *Logger) Info(msg string, keyvals ...interface{}) {
 	if l.level > LevelInfo {
 		return
 	}
-	keyvals = append([]interface{}{"module", l.module, "msg", msg}, keyvals...)
+	keyvals = append([]interface{}{logKeyModule, l.module, logKeyMessage, msg}, keyvals...)
 	_ = level.Info(l.logger).Log(keyvals...)
 }
 
@@ -79,7 +84,7 @@ func (l *Logger) Warn(msg string, keyvals ...interface{}) {
 	if l.level > LevelWarn {
 		return
 	}
-	keyvals = append([]interface{}{"module", l.module, "msg", msg}, keyvals...)
+	keyvals = append([]interface{}{logKeyModule, l.module, logKeyMessage, msg}, keyvals...)
 	_ = level.Warn(l.logger).Log(keyvals...)
 }
 
@@ -88,7 +93,7 @@ func (l *Logger) Error(msg string, keyvals ...interface{}) {
 	if l.level > LevelError {
 		return
 	}
-	keyvals = append([]interface{}{"module", l.module, "msg", msg}, keyvals...)
+	keyvals = append([]interface{}{logKeyModule, l.module, logKeyMessage, msg}, keyvals...)
 	_ = level.Error(l.logger).Log(keyvals...)
 }
 

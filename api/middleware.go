@@ -133,7 +133,7 @@ func binQueryLatency(t time.Duration) string {
 // Luckily our defaults are pretty simple (just limit and offset) so we can hardcode them here.
 func fixDefaultsAndLimits(p any) {
 	// Check that p is a pointer to a struct.
-	if p == nil || reflect.TypeOf(p).Kind() != reflect.Ptr || reflect.TypeOf(p).Elem().Kind() != reflect.Struct {
+	if p == nil || reflect.TypeOf(p).Kind() != reflect.Pointer || reflect.TypeOf(p).Elem().Kind() != reflect.Struct {
 		panic("fixDefaults: p is not a pointer to a struct")
 	}
 
@@ -142,7 +142,7 @@ func fixDefaultsAndLimits(p any) {
 	v := reflect.ValueOf(p).Elem()
 	for i := 0; i < v.NumField(); i++ {
 		f := v.Field(i)
-		if f.Kind() == reflect.Ptr && f.IsNil() {
+		if f.Kind() == reflect.Pointer && f.IsNil() {
 			switch v.Type().Field(i).Name {
 			case "Limit":
 				f.Set(reflect.ValueOf(&defaultLimit))
@@ -159,7 +159,7 @@ func fixDefaultsAndLimits(p any) {
 	// Iterate through the struct fields. If the field name equals "Limit" and it's of the right type, clamp it.
 	for i := 0; i < v.NumField(); i++ {
 		f := v.Field(i)
-		if f.Kind() == reflect.Ptr && !f.IsNil() {
+		if f.Kind() == reflect.Pointer && !f.IsNil() {
 			switch v.Type().Field(i).Name { //nolint:gocritic // allow single-case switch for future expansions
 			case "Limit":
 				if v.Type().Field(i).Type == reflect.TypeOf(&maxLimit) && *f.Interface().(*uint64) > maxLimit {
@@ -187,7 +187,7 @@ func FixDefaultsAndLimitsMiddleware(next apiTypes.StrictHandlerFunc, _operationI
 
 		// Use reflection to check if `args` has a Params field.
 		// If it does, we'll use it to set default values and limits.
-		if v.Kind() == reflect.Ptr || v.Kind() == reflect.Interface {
+		if v.Kind() == reflect.Pointer || v.Kind() == reflect.Interface {
 			v = v.Elem()
 		}
 		if v.Kind() == reflect.Struct {

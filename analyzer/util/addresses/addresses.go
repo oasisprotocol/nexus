@@ -41,7 +41,7 @@ func FromAddressSpec(as *sdkTypes.AddressSpec) (apiTypes.Address, error) {
 }
 
 func FromOCAddress(ocAddr address.Address) (apiTypes.Address, error) {
-	sdkAddr := (sdkTypes.Address)(ocAddr)
+	sdkAddr := sdkTypes.Address(ocAddr)
 	return FromSdkAddress(&sdkAddr)
 }
 

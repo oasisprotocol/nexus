@@ -7,6 +7,11 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 )
 
+const (
+	labelStatus = "status"
+	labelLayer  = "layer"
+)
+
 // Default service metrics for analyzer operations.
 type AnalysisMetrics struct {
 	// Name of the runtime (or "consensus") that is being analyzed.
@@ -78,7 +83,7 @@ func NewDefaultAnalysisMetrics(runtime string) AnalysisMetrics {
 				Name: fmt.Sprintf("%s_db_operations", runtime),
 				Help: "How many database operations occur, partitioned by operation and status.",
 			},
-			[]string{"database", "operation", "status"}, // Labels.
+			[]string{"database", "operation", labelStatus}, // Labels.
 		),
 		databaseLatencies: prometheus.NewHistogramVec(
 			prometheus.HistogramOpts{
@@ -93,7 +98,7 @@ func NewDefaultAnalysisMetrics(runtime string) AnalysisMetrics {
 				Name: "local_cache_reads",
 				Help: "How many local cache reads occur, partitioned by status (hit, miss, bad_data, error).",
 			},
-			[]string{"cache", "status"}, // Labels.
+			[]string{"cache", labelStatus}, // Labels.
 		),
 		blockAnalysisLatencies: prometheus.NewHistogramVec(
 			prometheus.HistogramOpts{
@@ -101,7 +106,7 @@ func NewDefaultAnalysisMetrics(runtime string) AnalysisMetrics {
 				Help:    "How long it takes to analyze a block, NOT including data fetch (from the node) or writing (to the DB).",
 				Buckets: defaultTimeBuckets(),
 			},
-			[]string{"layer"}, // Labels.
+			[]string{labelLayer}, // Labels.
 		),
 		blockFetchLatencies: prometheus.NewHistogramVec(
 			prometheus.HistogramOpts{
@@ -109,14 +114,14 @@ func NewDefaultAnalysisMetrics(runtime string) AnalysisMetrics {
 				Help:    "How long it takes to fetch data for a block from the node (possibly sped up by a local cache).",
 				Buckets: defaultTimeBuckets(),
 			},
-			[]string{"layer"}, // Labels.
+			[]string{labelLayer}, // Labels.
 		),
 		blockFetches: prometheus.NewCounterVec(
 			prometheus.CounterOpts{
 				Name: "block_fetches",
 				Help: "Block fetch counter, by request status (success, error).",
 			},
-			[]string{"layer", "status"}, // Labels.
+			[]string{labelLayer, labelStatus}, // Labels.
 		),
 		queueLengths: prometheus.NewGaugeVec(
 			prometheus.GaugeOpts{

@@ -1,4 +1,4 @@
-FROM golang:1.25-trixie AS oasis-node
+FROM golang:1.27-trixie AS oasis-node
 
 ARG OASIS_CORE_VERSION=25.3
 
