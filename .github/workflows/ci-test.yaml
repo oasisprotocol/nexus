@@ -134,6 +134,7 @@ jobs:
         if: success() || failure()  # but not if job is manually cancelled
 
   test-e2e-regression:
+    timeout-minutes: 15
     env:
       E2E_REGRESSION_ARTIFACTS_VERSION: 2025-12-23
     strategy:
