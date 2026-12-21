@@ -276,7 +276,7 @@ func (p *processor) queueRoflmarketInstancesRefresh(ctx context.Context, batch *
 			paidUntil,
 			instance.Payment,
 			instance.PaymentAddress[:],
-			instance.RefundData,
+			instance.DeprecatedRefundData,
 			instance.CmdNextID[:],
 			instance.CmdCount,
 			cmds,

@@ -9,6 +9,8 @@ import (
 	"github.com/oasisprotocol/nexus/common"
 )
 
+const unknownChainContext = "TODO-UNKNOWN"
+
 type Record struct {
 	ArchiveName   string `koanf:"archive_name"`
 	GenesisHeight int64  `koanf:"genesis_height"`
@@ -181,25 +183,25 @@ var DefaultChains = map[common.ChainName]*History{
 				// https://github.com/oasisprotocol/testnet-artifacts/releases/tag/2021-03-24
 				ArchiveName:   "2021-03-24",
 				GenesisHeight: 3076800,
-				ChainContext:  "TODO-UNKNOWN",
+				ChainContext:  unknownChainContext,
 			},
 			{
 				// https://github.com/oasisprotocol/testnet-artifacts/releases/tag/2021-02-03
 				ArchiveName:   "2021-02-03",
 				GenesisHeight: 2284801,
-				ChainContext:  "TODO-UNKNOWN",
+				ChainContext:  unknownChainContext,
 			},
 			{
 				// https://github.com/oasisprotocol/testnet-artifacts/releases/tag/2020-11-04
 				ArchiveName:   "2020-11-04",
 				GenesisHeight: 811055,
-				ChainContext:  "TODO-UNKNOWN",
+				ChainContext:  unknownChainContext,
 			},
 			{
 				// https://github.com/oasisprotocol/testnet-artifacts/releases/tag/2020-09-15
 				ArchiveName:   "2020-09-15",
 				GenesisHeight: 1,
-				ChainContext:  "TODO-UNKNOWN",
+				ChainContext:  unknownChainContext,
 			},
 		},
 	},

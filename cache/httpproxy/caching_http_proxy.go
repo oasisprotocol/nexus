@@ -39,6 +39,7 @@ type CacheableResponse struct {
 func (p cachingHttpProxy) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	// Rewrite the request URL to new host
 	targetURL, _ := url.JoinPath(p.targetHost, req.URL.Path)
+	// #nosec G704 -- This proxy is intended for testing only and forwards to the configured target host.
 	proxyReq, err := http.NewRequestWithContext(req.Context(), req.Method, targetURL, req.Body)
 	if err != nil {
 		panic(fmt.Sprintf("error rewriting request to %s %s: %v", req.Method, req.URL.String(), err))
@@ -47,6 +48,7 @@ func (p cachingHttpProxy) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 
 	// Get the response to the modified request (via cache)
 	cResp, err := kvstore.GetFromCacheOrCall(p.cache, false, kvstore.CacheKey(proxyReq.URL.RequestURI()), func() (*CacheableResponse, error) {
+		// #nosec G704 -- This proxy is intended for testing only and forwards to the configured target host.
 		resp, err2 := p.client.Do(proxyReq)
 		if err2 != nil {
 			return nil, err2

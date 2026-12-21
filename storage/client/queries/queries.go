@@ -220,7 +220,7 @@ const (
 					($3::text IS NULL OR chain.events.tx_hash = $3::text) AND
 					($4::text IS NULL OR chain.events.type = $4::text) AND
 					($5::text IS NULL OR rel.account_address = $5::text)
-			ORDER BY chain.events.tx_block DESC, chain.events.tx_index
+			ORDER BY chain.events.tx_block DESC, chain.events.tx_index, chain.events.type, chain.events.event_index
 			LIMIT $6::bigint
 			OFFSET $7::bigint`
 
