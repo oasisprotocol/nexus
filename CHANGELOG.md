@@ -12,6 +12,19 @@ The format is inspired by [Keep a Changelog].
 
 <!-- TOWNCRIER -->
 
+## 0.7.25 (2026-12-21)
+
+### Bug Fixes and Improvements
+
+- go: Bump oasis-sdk to 0.18.0 to support `provider_instance_creator` policies
+  ([#1255](https://github.com/oasisprotocol/nexus/issues/1255))
+
+- storage/client: Make the order of consensus events deterministic
+  ([#1255](https://github.com/oasisprotocol/nexus/issues/1255))
+
+- analyzer/block: Back off when a whole fast-sync batch fails
+  ([#1255](https://github.com/oasisprotocol/nexus/issues/1255))
+
 ## 0.7.24 (2026-09-28)
 
 ### Bug Fixes and Improvements
