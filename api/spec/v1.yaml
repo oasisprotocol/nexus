@@ -4165,7 +4165,7 @@ components:
           type: string
           description: |
             The application administrator address.
-            Not set if the application has no administrator, in which case it can no longer be updated or removed.
+            Not set if the application has no administrator (immutable state).
           example: *staking_address_1
         admin_eth:
           type: string
