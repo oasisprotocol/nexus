@@ -4156,14 +4156,16 @@ components:
 
     RoflApp:
       type: object
-      required: [id, admin, stake, policy, sek, metadata, secrets, removed, date_created, last_activity, active_instances, num_active_instances]
+      required: [id, stake, policy, sek, metadata, secrets, removed, date_created, last_activity, active_instances, num_active_instances]
       properties:
         id:
           type: string
           description: The identifier of the ROFL application.
         admin:
           type: string
-          description: The application administrator address.
+          description: |
+            The application administrator address.
+            Not set if the application has no administrator, in which case it can no longer be updated or removed.
           example: *staking_address_1
         admin_eth:
           type: string
