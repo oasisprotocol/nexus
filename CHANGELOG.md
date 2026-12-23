@@ -12,6 +12,14 @@ The format is inspired by [Keep a Changelog].
 
 <!-- TOWNCRIER -->
 
+## 0.7.26 (2026-12-22)
+
+### Bug Fixes and Improvements
+
+- api: Make the ROFL app `admin` optional, so apps without an admin no
+  longer break the ROFL app endpoints
+  ([#1257](https://github.com/oasisprotocol/nexus/issues/1257))
+
 ## 0.7.25 (2026-12-21)
 
 ### Bug Fixes and Improvements
